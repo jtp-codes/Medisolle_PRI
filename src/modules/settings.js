@@ -13,6 +13,8 @@ import {
 } from '../db/backup.js';
 import { parseFile, validateRows, importRows } from '../db/importer.js';
 import { escapeHtml, fmtDateTime } from '../utils/formatters.js';
+import { icon } from '../ui/icons.js';
+import { t } from '../ui/i18n.js';
 
 const DEFAULT_SHOP = {
   name: 'MEDISOLLE', tagline: 'Keeping Hopes Alive',
@@ -24,7 +26,7 @@ const DEFAULT_SHOP = {
 export default {
   id: 'settings',
   title: 'Settings & Backup',
-  icon: '⚙️',
+  icon: 'sliders',
   roles: ['admin'],
 
   async render(root, app) {
@@ -36,12 +38,12 @@ export default {
 
     root.innerHTML = `
       <div class="page-head">
-        <div><h1>Settings & Backup</h1>
+        <div><h1>${t('head.settings')}</h1>
           <div class="sub">Admin-only · local-first configuration & data safety</div></div>
       </div>
 
       <div class="card">
-        <h3 style="margin:0 0 8px">🏪 Shop & Invoicing Details</h3>
+        <h3 style="margin:0 0 8px">${icon('store', 16)} Shop & Invoicing Details</h3>
         <div class="form-grid">
           <div class="field"><label>Business Name</label><input id="s-name" value="${escapeHtml(shop.name)}"></div>
           <div class="field"><label>GSTIN</label><input id="s-gstin" value="${escapeHtml(shop.gstin)}"></div>
@@ -55,24 +57,24 @@ export default {
       </div>
 
       <div class="card mt-16">
-        <h3 style="margin:0 0 8px">🔐 Encryption Passphrase (AES-256)</h3>
+        <h3 style="margin:0 0 8px">${icon('lock', 16)} Encryption Passphrase (AES-256)</h3>
         <p class="text-soft" style="font-size:12.5px">All customer PII & KYC are encrypted at rest with this device key. Keep it safe — it cannot be recovered if lost.</p>
         <div class="row-flex gap-12">
           <code id="encView" style="background:var(--surface-2);padding:8px 12px;border-radius:8px;flex:1;overflow:auto">${escapeHtml(maskKey(encKey))}</code>
-          <button class="btn-ghost" data-act="revealKey">👁 Reveal</button>
-          <button class="btn-ghost" data-act="regenKey">🔄 Regenerate</button>
+          <button class="btn-ghost" data-act="revealKey">${icon('eye', 15)} Reveal</button>
+          <button class="btn-ghost" data-act="regenKey">${icon('refresh', 15)} Regenerate</button>
         </div>
         <p class="text-soft mt-8" style="font-size:12px">Regenerating re-encrypts all existing customer PII with the new key.</p>
       </div>
 
       <div class="card mt-16">
-        <h3 style="margin:0 0 8px">💾 Local Backup & Restore</h3>
+        <h3 style="margin:0 0 8px">${icon('database', 16)} Local Backup & Restore</h3>
         <p class="text-soft" style="font-size:12.5px">${fsApiSupported() ? 'File System Access API supported — link a folder (USB / D:\\Medisolle_Backups) for silent auto-backup.' : 'This browser lacks the File System Access API — manual download/restore fallback is used.'}</p>
-        <p class="text-soft" style="font-size:12.5px">Linked folder: <b>${folder ? '✅ ' + (folder.name || 'connected') : '❌ not linked'}</b>${lastBackup ? ' · last backup ' + fmtDateTime(lastBackup) : ''}</p>
+        <p class="text-soft" style="font-size:12.5px">Linked folder: <b>${folder ? icon('check-circle', 14) + ' ' + escapeHtml(folder.name || 'connected') : icon('x-circle', 14) + ' not linked'}</b>${lastBackup ? ' · last backup ' + fmtDateTime(lastBackup) : ''}</p>
         <div class="btn-row">
-          ${fsApiSupported() ? `<button class="btn-ghost" data-act="linkFolder">🔗 Link Backup Folder</button>` : ''}
-          <button class="btn-med" data-act="backupNow">⬇ Backup Now</button>
-          <label class="btn-ghost" style="cursor:pointer">⬆ Restore from JSON<input id="restoreFile" type="file" accept=".json" hidden></label>
+          ${fsApiSupported() ? `<button class="btn-ghost" data-act="linkFolder">${icon('link', 15)} Link Backup Folder</button>` : ''}
+          <button class="btn-med" data-act="backupNow">${icon('download', 15)} Backup Now</button>
+          <label class="btn-ghost" style="cursor:pointer">${icon('upload', 15)} Restore from JSON<input id="restoreFile" type="file" accept=".json" hidden></label>
           <label class="checkline" style="display:flex;align-items:center;gap:8px;margin:0">
             <input type="checkbox" id="autoWrite" ${autoWrite ? 'checked' : ''}> Auto-backup on every critical write
           </label>
@@ -80,19 +82,19 @@ export default {
       </div>
 
       <div class="card mt-16">
-        <h3 style="margin:0 0 8px">📥 Legacy Excel / CSV Importer</h3>
+        <h3 style="margin:0 0 8px">${icon('inbox', 16)} Legacy Excel / CSV Importer</h3>
         <p class="text-soft" style="font-size:12.5px">Columns: <code>Customer_Name, Phone, Item_Name, Serial_No, Start_Date, Due_Date, Deposit_Paid, Rate</code>. 10-digit Indian mobile is mandatory.</p>
         <div class="btn-row">
-          <label class="btn-med" style="cursor:pointer">📂 Choose .xlsx / .csv<input id="importFile" type="file" accept=".xlsx,.xls,.csv" hidden></label>
+          <label class="btn-med" style="cursor:pointer">${icon('folder-open', 15)} Choose .xlsx / .csv<input id="importFile" type="file" accept=".xlsx,.xls,.csv" hidden></label>
         </div>
         <div id="importResult"></div>
       </div>
 
       <div class="card mt-16" style="border-left:5px solid var(--danger)">
-        <h3 style="margin:0 0 8px;color:var(--danger)">⚠ Danger Zone</h3>
+        <h3 style="margin:0 0 8px;color:var(--danger)">${icon('alert-triangle', 16)} Danger Zone</h3>
         <p class="text-soft" style="font-size:12.5px">Wiping clears ALL local data (including users — you will be taken to first-time setup). Always back up first.</p>
         <div class="btn-row">
-          <button class="btn-danger-soft" data-act="wipe">🗑 Wipe All Data & Reset</button>
+          <button class="btn-danger-soft" data-act="wipe">${icon('trash', 15)} Wipe All Data & Reset</button>
         </div>
       </div>`;
 
@@ -184,7 +186,7 @@ export default {
         box.querySelector('[data-act="doImport"]').addEventListener('click', async () => {
           const stats = await importRows(clean, app.encKey(), (a, t, d) => app.audit(a, t, d));
           app.audit('import.batch', 'legacy', `Imported ${stats.rentals} rentals, ${stats.customers} customers, ${stats.equipment} equipment`);
-          box.innerHTML = `<div class="divider"></div><p class="badge-status badge-ok">✅ Imported: ${stats.rentals} rentals · ${stats.customers} customers · ${stats.equipment} equipment</p>`;
+          box.innerHTML = `<div class="divider"></div><p class="badge-status badge-ok">${icon('check-circle', 14)} Imported: ${stats.rentals} rentals · ${stats.customers} customers · ${stats.equipment} equipment</p>`;
           await app.autoBackupOnWrite();
           app.toast('Legacy register imported', 'ok');
         });

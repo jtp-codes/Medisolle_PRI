@@ -7,11 +7,13 @@
 import { getAll } from '../db/indexeddb.js';
 import { decrypt } from '../utils/crypto.js';
 import { escapeHtml, fmtDate, fmtDateTime, formatINR } from '../utils/formatters.js';
+import { icon } from '../ui/icons.js';
+import { t } from '../ui/i18n.js';
 
 export default {
   id: 'reports',
   title: 'Reports & Audit',
-  icon: '📈',
+  icon: 'trending-up',
   roles: ['admin'],
 
   async render(root, app) {
@@ -30,19 +32,19 @@ export default {
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>Reports, GST & Audit</h1>
+          <h1>${t('head.reports')}</h1>
           <div class="sub">Admin-only · GSTR-1 export & immutable audit trail</div>
         </div>
         <div class="spacer"></div>
-        <button class="btn-med" data-act="exportGstr">⬇ Export GSTR-1 (.xlsx)</button>
-        <button class="btn-ghost" data-act="exportAudit">⬇ Export Audit (.xlsx)</button>
+        <button class="btn-med" data-act="exportGstr">${icon('download', 15)} Export GSTR-1 (.xlsx)</button>
+        <button class="btn-ghost" data-act="exportAudit">${icon('download', 15)} Export Audit (.xlsx)</button>
       </div>
 
       <div class="kpi-grid">
-        <div class="kpi blue"><div class="bar"></div><div class="label">💰 Total Billed (all-time)</div><div class="value tabular">${formatINR(billed)}</div></div>
-        <div class="kpi teal"><div class="bar"></div><div class="label">🧾 GST Collected</div><div class="value tabular">${formatINR(tax)}</div></div>
-        <div class="kpi ok"><div class="bar"></div><div class="label">🔐 Deposits Held</div><div class="value tabular">${formatINR(deposits)}</div></div>
-        <div class="kpi warn"><div class="bar"></div><div class="label">📜 Audit Events</div><div class="value tabular">${audit.length}</div></div>
+        <div class="kpi blue"><div class="bar"></div><div class="label">${icon('banknote', 15)} Total Billed (all-time)</div><div class="value tabular">${formatINR(billed)}</div></div>
+        <div class="kpi teal"><div class="bar"></div><div class="label">${icon('receipt', 15)} GST Collected</div><div class="value tabular">${formatINR(tax)}</div></div>
+        <div class="kpi ok"><div class="bar"></div><div class="label">${icon('lock', 15)} Deposits Held</div><div class="value tabular">${formatINR(deposits)}</div></div>
+        <div class="kpi warn"><div class="bar"></div><div class="label">${icon('clipboard', 15)} Audit Events</div><div class="value tabular">${audit.length}</div></div>
       </div>
 
       <div class="card mt-20">

@@ -7,11 +7,13 @@
 
 import { getAll, get, put, del } from '../db/indexeddb.js';
 import { escapeHtml, fmtDate, fmtDateTime, uid, toISODate } from '../utils/formatters.js';
+import { icon } from '../ui/icons.js';
+import { t } from '../ui/i18n.js';
 
 export default {
   id: 'maintenance',
   title: 'Maintenance',
-  icon: '🧼',
+  icon: 'wrench',
   roles: ['admin', 'staff'],
 
   async render(root, app) {
@@ -31,9 +33,9 @@ export default {
         <td><b>${escapeHtml(e.name)}</b></td>
         <td class="text-soft">${escapeHtml(e.serialNo || '—')}</td>
         <td class="text-soft">${e.lastServiced ? fmtDate(e.lastServiced) : 'Never serviced'}</td>
-        <td><button class="btn-ghost" data-act="markServiced" data-id="${e.id}">✔ Mark Serviced</button></td>
+        <td><button class="btn-ghost" data-act="markServiced" data-id="${e.id}">${icon('check', 14)} Mark Serviced</button></td>
       </tr>`).join('')
-      : `<tr><td colspan="4" class="empty-state">All equipment serviced within ${SERVICE_DAYS} days. 🎉</td></tr>`;
+      : `<tr><td colspan="4" class="empty-state">All equipment serviced within ${SERVICE_DAYS} days.</td></tr>`;
 
     const pending = logs.filter(l => l.status === 'pending' && l.type === 'sanitization')
       .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
@@ -43,7 +45,7 @@ export default {
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>BME Maintenance & Sanitization</h1>
+          <h1>${t('head.maintenance')}</h1>
           <div class="sub">${pending.length} asset(s) awaiting sanitization sign-off</div>
         </div>
         <div class="spacer"></div>
@@ -51,7 +53,7 @@ export default {
       </div>
 
       <div class="card" style="border-left:5px solid var(--med-teal)">
-        <h3 style="margin:0 0 8px">🛠️ Service Due (${SERVICE_DAYS}-day rule) · ${serviceDue.length}</h3>
+        <h3 style="margin:0 0 8px">${icon('wrench', 16)} Service Due (${SERVICE_DAYS}-day rule) · ${serviceDue.length}</h3>
         <div class="table-wrap scroll-x">
           <table class="table">
             <thead><tr><th>Equipment</th><th>Serial</th><th>Last Serviced</th><th></th></tr></thead>
@@ -60,10 +62,10 @@ export default {
         </div>
       </div>
 
-      <h3 style="margin:18px 0 8px">🔧 Pending Sanitization (${pending.length})</h3>
+      <h3 style="margin:18px 0 8px">${icon('droplet', 16)} Pending Sanitization (${pending.length})</h3>
       ${pending.length ? pending.map(l => sanitizationCard(l, eqMap)).join('') : `<div class="card text-soft">No assets awaiting sanitization. Returned equipment is routed here automatically.</div>`}
 
-      <h3 style="margin:18px 0 8px">✅ Completed Logs</h3>
+      <h3 style="margin:18px 0 8px">${icon('check-circle', 16)} Completed Logs</h3>
       <div class="table-wrap">
         <table class="table">
           <thead><tr><th>Asset</th><th>Type</th><th>Completed</th><th>Signed By</th><th>Notes</th></tr></thead>
@@ -140,7 +142,7 @@ function sanitizationCard(l, eqMap) {
       <label class="checklist-item"><input type="checkbox" data-chk="casingWipe"> Casing wiped &amp; sanitised</label>
       <div class="field mt-8"><label>Sanitization Notes</label><textarea data-chk="notes" rows="2" placeholder="LOT/batch of disinfectant, observations…"></textarea></div>
       <div class="btn-row mt-8">
-        <button class="btn-teal" data-act="signoff" data-id="${l.id}">✓ Sign Off & Release</button>
+              <button class="btn-teal" data-act="signoff" data-id="${l.id}">${icon('check', 14)} Sign Off & Release</button>
       </div>
     </div>`;
 }

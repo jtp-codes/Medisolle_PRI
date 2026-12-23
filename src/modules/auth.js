@@ -7,6 +7,7 @@
 import { getAll, get, put, del } from '../db/indexeddb.js';
 import { hashPassword, verifyPassword, genSalt } from '../utils/crypto.js';
 import { genCustId, escapeHtml, fmtDateTime } from '../utils/formatters.js';
+import { t } from '../ui/i18n.js';
 
 // Permission matrix: which roles may perform each action.
 export const PERMS = {
@@ -117,11 +118,11 @@ export async function renderUsers(root, app) {
   root.innerHTML = `
     <div class="page-head">
       <div>
-        <h1>Staff & User Management</h1>
+        <h1>${t('head.staff')}</h1>
         <div class="sub">Admin-only · manage counter staff accounts and roles</div>
       </div>
       <div class="spacer"></div>
-      <button class="btn-med" data-act="addUser">+ Add Staff</button>
+      <button class="btn-med" data-act="addUser">${t('act.addStaff')}</button>
     </div>
     <div class="table-wrap">
       <table class="table">

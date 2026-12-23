@@ -35,19 +35,22 @@ This is a **100% local-first PWA**:
 | Area | Highlights |
 |------|-----------|
 | **Strict RBAC** | `Admin` (full access, pricing, P&L, GSTR‑1, staff, audit, wipe) vs `Staff` (counter rental desk, KYC intake, QR dispatch, returns, sanitization, 72h/overdue reminders). Wholesale costs & margins hidden from staff. |
-| **Local‑first DB** | IndexedDB stores: `users, categories, equipment, customers, rentals, maintenance_logs, audit_logs, settings`. IDs: `EQ‑ddMMYYhhmm`, `CUST‑…`, `RNT‑YYYY‑…`. |
+| **Local‑first DB** | IndexedDB stores: `users, categories, equipment, customers, rentals, maintenance_logs, audit_logs, vendors, settings`. IDs: `EQ‑ddMMYYhhmm`, `CUST‑…`, `RNT‑YYYY‑…`. |
 | **Legacy Importer** | SheetJS `.xlsx`/`.csv` → columns `Customer_Name, Phone, Item_Name, Serial_No, Start_Date, Due_Date, Deposit_Paid, Rate` with 10‑digit Indian‑mobile validation. |
 | **Auto Backup** | File System Access API → link a folder (USB / `D:\Medisolle_Backups`); silent snapshot on startup, on critical writes (toggle), and on exit. Standard JSON download fallback. 1‑click restore with schema validation. |
 | **Dashboard** | KPIs (₹ Indian comma formatting): Active Rentals, Available Stock, Monthly Revenue (Admin), Refundable Deposits Held, Nearing Due (72h), Critical Overdue. Chart.js: Revenue by Category, Fleet Utilization, Asset ROI / Payback. |
 | **Equipment** | CRUD, dynamic categories, reference rates (daily/weekly/monthly), acquisition cost (Admin), PNG QR codes + camera QR scanner. |
 | **Customers** | 10‑digit validation, encrypted PII, local KYC photo / prescription upload (compressed Base64 in IndexedDB — never uploaded). |
 | **Rental Desk** | Multi‑item cart, per‑item rate override, auto end‑date by basis, **Indian GST engine** (12%/18%, Inclusive/Exclusive, CGST+SGST vs IGST), security deposit isolated as non‑taxable refundable liability, return reconciliation routing assets to sanitization. |
-| **Alert Center** | Auto‑filtered 72h‑due & overdue tables + 1‑click `wa.me` WhatsApp reminder **and payment-receipt sharing** (zero SMS cost). |
+| **Alert Center** | Auto‑filtered 72h‑due & overdue tables + 1‑click `wa.me` WhatsApp reminder **and payment-receipt sharing** (zero SMS cost), plus a **Bulk Reminders** walker that opens each due/overdue chat pre-filled — the zero-cost analog to paid bulk SMS. |
+| **Vendor Hub** | Supplier master (category, phone, GSTIN, address) with a **Reliability Index** (−10 per logged issue, +5 per praise, flagged under 60) and 1-click `wa.me` contact — restored from the owner's prototype. |
+| **Language toggle** | One-tap **EN ↔ मराठी** switch (topbar + login screens), dictionary-based with English fallback — Rentipa-style, localized for Maharashtra. |
 | **PDF Engine** | jsPDF branded Tax Invoice, Pro‑Forma Quotation, **Rental Agreement**, and Delivery Gate Pass with shop details, GST breakdown, T&C, embedded UPI QR. |
 | **Late‑return rule** | Return workflow auto‑suggests a 1.5× daily late charge for overdue rentals (editable). |
 | **Preventive maintenance** | 90‑day "Last Serviced" tracker flags assets due for service on the dashboard and in Maintenance. |
 | **BME Maintenance** | Post‑return sanitization checklist (filter clean, tubing disinfection, casing wipe) gating return to Available; repair logs; Google Maps navigation deep link. |
 | **Reports & Audit** | Immutable local audit log + 1‑click GSTR‑1 `.xlsx` export for CA handoff. |
+| **Premium icon system** | Custom flat SVG icon set (`src/ui/icons.js`, 24px grid / 2px stroke / `currentColor`) — no emoji in UI chrome. |
 
 ---
 

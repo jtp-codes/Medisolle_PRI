@@ -78,6 +78,18 @@ a { text-decoration: none; }
 }
 .icon-btn:hover { background: var(--med-blue-soft); }
 
+/* ---------- Premium SVG icon system ---------- */
+svg.ic { display: inline-block; vertical-align: -0.16em; flex: none; }
+.btn-med, .btn-ghost, .btn-teal, .btn-danger-soft, .icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+}
+.btn-row, .row-flex { align-items: center; }
+h3 svg.ic { vertical-align: -0.2em; margin-right: 3px; }
+.kpi .label svg.ic { margin-right: 5px; }
+.badge-status svg.ic { margin-right: 2px; }
+.empty-state .big svg.ic { margin-bottom: 10px; }
+.label.btn-med, label.btn-ghost { display: inline-flex; }
+
 /* ---------- Sidebar (desktop) ---------- */
 .sidebar {
   position: fixed; top: var(--topbar-h); bottom: 0; left: 0; width: var(--sidebar-w);
@@ -90,7 +102,7 @@ a { text-decoration: none; }
   color: var(--text-soft); font-size: 14px; font-weight: 500; cursor: pointer;
   border: 1px solid transparent;
 }
-.sidebar .nav-link .ico { font-size: 18px; width: 22px; text-align: center; }
+.sidebar .nav-link .ico { font-size: 18px; width: 22px; text-align: center; display: inline-flex; align-items: center; justify-content: center; }
 .sidebar .nav-link:hover { background: var(--med-blue-soft); color: var(--med-blue); }
 .sidebar .nav-link.active {
   background: var(--med-blue); color: #fff; box-shadow: var(--shadow);
@@ -121,7 +133,7 @@ a { text-decoration: none; }
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 2px; font-size: 10px; color: var(--text-soft); padding: 6px 2px;
 }
-.bottomnav a .ico { font-size: 19px; }
+.bottomnav a .ico { font-size: 19px; display: inline-flex; align-items: center; justify-content: center; }
 .bottomnav a.active { color: var(--med-blue); }
 
 /* ---------- Cards / KPI ---------- */

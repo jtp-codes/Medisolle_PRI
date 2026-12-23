@@ -6,12 +6,12 @@
 // ============================================================================
 
 export const DB_NAME = 'MedisolleERP';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 // Object stores (keyPath 'id'; settings uses 'key').
 export const STORES = [
   'users', 'categories', 'equipment', 'customers',
-  'rentals', 'maintenance_logs', 'audit_logs', 'settings'
+  'rentals', 'maintenance_logs', 'audit_logs', 'vendors', 'settings'
 ];
 
 const SETTINGS_KEYPATH = 'key';

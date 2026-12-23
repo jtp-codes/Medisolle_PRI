@@ -7,6 +7,8 @@
 
 import { getAll } from '../db/indexeddb.js';
 import { formatINR, formatNum, daysUntil, fmtDate, escapeHtml } from '../utils/formatters.js';
+import { icon } from '../ui/icons.js';
+import { t } from '../ui/i18n.js';
 
 let charts = [];
 function clearCharts() {
@@ -17,7 +19,7 @@ function clearCharts() {
 export default {
   id: 'dashboard',
   title: 'Dashboard',
-  icon: '📊',
+  icon: 'chart',
   roles: ['admin', 'staff'],
 
   async render(root, app) {
@@ -51,31 +53,31 @@ export default {
 
     // KPI cards
     const kpis = [
-      { label: 'Active Rentals', value: formatNum(active.length), cls: 'blue', icon: '🧾' },
-      { label: 'Available Stock', value: formatNum(available), cls: 'teal', icon: '📦' },
-      { label: 'Nearing Due (72h)', value: formatNum(nearing), cls: 'warn', icon: '⏳' },
-      { label: 'Critical Overdue', value: formatNum(overdue), cls: 'danger', icon: '⚠️' },
-      { label: 'Refundable Deposits Held', value: formatINR(depositsHeld), cls: 'ok', icon: '🔐' }
+      { label: t('kpi.activeRentals'), value: formatNum(active.length), cls: 'blue', icon: 'receipt' },
+      { label: t('kpi.availableStock'), value: formatNum(available), cls: 'teal', icon: 'package' },
+      { label: t('kpi.nearingDue'), value: formatNum(nearing), cls: 'warn', icon: 'clock' },
+      { label: t('kpi.overdue'), value: formatNum(overdue), cls: 'danger', icon: 'alert-triangle' },
+      { label: t('kpi.deposits'), value: formatINR(depositsHeld), cls: 'ok', icon: 'lock' }
     ];
     if (isAdmin) {
-      kpis.splice(2, 0, { label: 'Monthly Revenue', value: formatINR(monthlyRevenue), cls: 'blue', icon: '💰' });
-      kpis.push({ label: 'Service Due (90d)', value: formatNum(serviceDue), cls: serviceDue ? 'warn' : 'ok', icon: '🛠️' });
+      kpis.splice(2, 0, { label: t('kpi.revenue'), value: formatINR(monthlyRevenue), cls: 'blue', icon: 'banknote' });
+      kpis.push({ label: t('kpi.serviceDue'), value: formatNum(serviceDue), cls: serviceDue ? 'warn' : 'ok', icon: 'wrench' });
     }
 
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>${isAdmin ? 'Executive Dashboard' : 'Counter Overview'}</h1>
+          <h1>${isAdmin ? t('dash.adminTitle') : t('dash.staffTitle')}</h1>
           <div class="sub">${escapeHtml(app.shop.name)} · ${fmtDate(now)} · ${isAdmin ? 'Full access' : 'Operational view (financials hidden)'}</div>
         </div>
         <div class="spacer"></div>
-        <button class="btn-ghost" data-act="refreshDash">↻ Refresh</button>
+        <button class="btn-ghost" data-act="refreshDash">${icon('refresh', 15)} ${t('dash.refresh')}</button>
       </div>
       <div class="kpi-grid">
         ${kpis.map(k => `
           <div class="kpi ${k.cls}">
             <div class="bar"></div>
-            <div class="label">${k.icon} ${k.label}</div>
+            <div class="label">${icon(k.icon, 15)} ${k.label}</div>
             <div class="value tabular">${k.value}</div>
           </div>`).join('')}
       </div>
@@ -83,12 +85,12 @@ export default {
       ${isAdmin ? adminChartsHtml(equipment, rentals) : staffChartsHtml(available, rented, maint)}
 
       <div class="card mt-20">
-        <h3 style="margin:0 0 10px">Quick Actions</h3>
+        <h3 style="margin:0 0 10px">${t('dash.quickActions')}</h3>
         <div class="btn-row">
-          <button class="btn-med" data-act="goRentals">+ New Rental</button>
-          <button class="btn-ghost" data-act="goAlerts">🔔 Alert Center (${nearing + overdue})</button>
-          <button class="btn-ghost" data-act="goEquipment">🛠️ Equipment</button>
-          <button class="btn-ghost" data-act="goCustomers">👥 Customers</button>
+          <button class="btn-med" data-act="goRentals">${t('dash.newRental')}</button>
+          <button class="btn-ghost" data-act="goAlerts">${icon('bell', 15)} ${t('dash.alertCenter')} (${nearing + overdue})</button>
+          <button class="btn-ghost" data-act="goEquipment">${icon('wrench', 15)} ${t('dash.equipment')}</button>
+          <button class="btn-ghost" data-act="goCustomers">${icon('users', 15)} ${t('dash.customers')}</button>
         </div>
       </div>`;
 

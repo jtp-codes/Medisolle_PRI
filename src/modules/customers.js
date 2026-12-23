@@ -11,13 +11,15 @@ import {
   formatINR, escapeHtml, fmtDate, fmtDateTime, isValidIndianPhone,
   normalizePhone, genCustId, uid
 } from '../utils/formatters.js';
+import { icon } from '../ui/icons.js';
+import { t } from '../ui/i18n.js';
 
 const ID_TYPES = ['Aadhaar', 'Voter ID', 'PAN', 'Driving Licence', 'Passport', 'Other'];
 
 export default {
   id: 'customers',
   title: 'Customers',
-  icon: '👥',
+  icon: 'users',
   roles: ['admin', 'staff'],
 
   async render(root, app) {
@@ -50,14 +52,14 @@ export default {
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>Customer CRM & KYC Vault</h1>
+          <h1>${t('head.customers')}</h1>
           <div class="sub">${list.length} customers · PII encrypted (AES-256) on this device</div>
         </div>
         <div class="spacer"></div>
-        <button class="btn-med" data-act="addCust">+ Add Customer</button>
+        <button class="btn-med" data-act="addCust">${t('act.addCustomer')}</button>
       </div>
       <div class="toolbar">
-        <div class="search"><input id="cSearch" placeholder="🔍 Search name / phone…"></div>
+        <div class="search"><input id="cSearch" placeholder="Search name / phone…"></div>
       </div>
       <div class="table-wrap">
         <table class="table">
@@ -76,8 +78,8 @@ export default {
           <td>${escapeHtml(c.phone)}</td>
           <td class="text-soft">${escapeHtml(c.address || '—')}</td>
           <td>
-            ${c.hasId ? '<span class="badge-status badge-ok" title="ID proof">🪪 ID</span>' : '<span class="badge-muted badge-status">no ID</span>'}
-            ${c.hasRx ? '<span class="badge-status badge-ok" title="Prescription">💊 Rx</span>' : ''}
+            ${c.hasId ? `<span class="badge-status badge-ok" title="ID proof">${icon('credit-card', 12)} ID</span>` : '<span class="badge-muted badge-status">no ID</span>'}
+            ${c.hasRx ? `<span class="badge-status badge-ok" title="Prescription">${icon('activity', 12)} Rx</span>` : ''}
           </td>
           <td class="text-soft">${fmtDate(c.createdAt)}</td>
           <td>
@@ -219,7 +221,7 @@ async function viewCustModal(app, id) {
     const isImg = b64.startsWith('data:image');
     return `<div class="mt-8"><b>${label}</b><br>${isImg
       ? `<img src="${b64}" style="max-width:100%;max-height:240px;border:1px solid var(--border);border-radius:8px">`
-      : `<a class="btn-ghost" href="${b64}" download="${label}.pdf">⬇ Download PDF</a>`}</div>`;
+      : `<a class="btn-ghost" href="${b64}" download="${label}.pdf">${icon('download', 15)} Download PDF</a>`}</div>`;
   };
 
   app.modal({

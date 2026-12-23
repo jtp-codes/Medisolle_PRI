@@ -7,11 +7,13 @@
 import { getAll } from '../db/indexeddb.js';
 import { decrypt } from '../utils/crypto.js';
 import { escapeHtml, fmtDate, daysUntil, formatINR } from '../utils/formatters.js';
+import { icon } from '../ui/icons.js';
+import { t } from '../ui/i18n.js';
 
 export default {
   id: 'alerts',
   title: 'Alert Center',
-  icon: '🔔',
+  icon: 'bell',
   roles: ['admin', 'staff'],
 
   async render(root, app) {
@@ -59,7 +61,7 @@ export default {
         <td>${badge}</td>
         <td>
           <div class="btn-row">
-            ${phone ? `<a class="btn-teal" href="${waLink(r)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : '<span class="text-soft">no phone</span>'}
+            ${phone ? `<a class="btn-teal" href="${waLink(r)}" target="_blank" rel="noopener">${icon('message-circle', 15)} WhatsApp</a>` : '<span class="text-soft">no phone</span>'}
             <button class="btn-ghost" data-act="gotoRental" data-id="${r.id}">Open</button>
           </div>
         </td>
@@ -69,32 +71,80 @@ export default {
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>Operations Alert Center</h1>
+          <h1>${t('head.alerts')}</h1>
           <div class="sub">72-hour due window &amp; overdue rentals · free wa.me reminders</div>
         </div>
         <div class="spacer"></div>
-        <button class="btn-ghost" data-act="refreshAlerts">↻ Refresh</button>
+        <button class="btn-ghost" data-act="refreshAlerts">${icon('refresh', 15)} Refresh</button>
+        <button class="btn-teal" data-act="bulkWa">${icon('send', 15)} Bulk Reminders (${due72.length + overdue.length})</button>
       </div>
 
       <div class="card" style="border-left:5px solid var(--warn)">
-        <h3 style="margin:0 0 8px">⏳ Due within 72 hours (${due72.length})</h3>
+        <h3 style="margin:0 0 8px">${icon('clock', 16)} Due within 72 hours (${due72.length})</h3>
         ${due72.length ? `<div class="table-wrap"><table class="table">
           <thead><tr><th>Rental</th><th>Customer</th><th>Items</th><th>Due</th><th>Window</th><th></th></tr></thead>
           <tbody>${due72.map(rowHtml).join('')}</tbody></table></div>`
-          : `<p class="text-soft">Nothing due in the next 72 hours. 🎉</p>`}
+          : `<p class="text-soft">Nothing due in the next 72 hours.</p>`}
       </div>
 
       <div class="card mt-16" style="border-left:5px solid var(--danger)">
-        <h3 style="margin:0 0 8px">⚠️ Critical Overdue (${overdue.length})</h3>
+        <h3 style="margin:0 0 8px">${icon('alert-triangle', 16)} Critical Overdue (${overdue.length})</h3>
         ${overdue.length ? `<div class="table-wrap"><table class="table">
           <thead><tr><th>Rental</th><th>Customer</th><th>Items</th><th>Due</th><th>Status</th><th></th></tr></thead>
           <tbody>${overdue.map(rowHtml).join('')}</tbody></table></div>`
-          : `<p class="text-soft">No overdue rentals. 🎉</p>`}
+          : `<p class="text-soft">No overdue rentals.</p>`}
       </div>`;
 
     app.bind({
       refreshAlerts: () => app.refresh(),
-      gotoRental: (el) => app.toast('Open the Rental Desk and locate ' + el.dataset.id, 'ok')
+      gotoRental: (el) => app.toast('Open the Rental Desk and locate ' + el.dataset.id, 'ok'),
+      bulkWa: () => openBulkModal(app, [...due72, ...overdue], waLink, (r) => {
+        const c = custMap.get(r.customerId);
+        return c ? nameOf(c) : 'Customer';
+      }, (r) => itemsText(r))
     });
   }
 };
+
+// ---------------------------------------------------------------------------
+// Bulk WhatsApp reminder modal — zero-cost alternative to paid bulk SMS.
+// Walks the due/overdue list one customer at a time via wa.me deep links.
+// ---------------------------------------------------------------------------
+function openBulkModal(app, list, waLink, nameOf, itemsText) {
+  if (!list.length) { app.toast('Nothing due or overdue right now.', 'info'); return; }
+  let idx = 0;
+
+  const renderBody = (el) => {
+    const r = list[idx];
+    const name = nameOf(r);
+    el.querySelector('#bulk-count').textContent = `Reminder ${idx + 1} of ${list.length}`;
+    el.querySelector('#bulk-name').textContent = name;
+    el.querySelector('#bulk-items').textContent = itemsText(r);
+    el.querySelector('#bulk-due').textContent = fmtDate(r.endDate);
+    const a = el.querySelector('#bulk-open');
+    a.href = waLink(r);
+    el.querySelector('#bulk-prev').disabled = idx === 0;
+    el.querySelector('#bulk-next').disabled = idx === list.length - 1;
+  };
+
+  app.modal({
+    title: 'Bulk WhatsApp Reminders',
+    body: `
+      <p class="text-soft" style="font-size:13px">Free <b>wa.me</b> deep-links — no SMS gateway, no cost. Open each chat, paste is pre-filled, hit send, then move to the next.</p>
+      <div class="summary-line"><span>Progress</span><span id="bulk-count" class="tabular"></span></div>
+      <div class="summary-line"><span>Customer</span><span id="bulk-name"></span></div>
+      <div class="summary-line"><span>Items</span><span id="bulk-items" class="text-soft"></span></div>
+      <div class="summary-line"><span>Due</span><span id="bulk-due" class="tabular"></span></div>
+      <div class="btn-row mt-12">
+        <button class="btn-ghost" id="bulk-prev">← Prev</button>
+        <a class="btn-teal" id="bulk-open" target="_blank" rel="noopener">${icon('message-circle', 15)} Open WhatsApp</a>
+        <button class="btn-ghost" id="bulk-next">Next →</button>
+      </div>`,
+    footer: `<button class="btn-ghost" data-bs-dismiss="modal">Close</button>`,
+    onOpen: (el) => {
+      renderBody(el);
+      el.querySelector('#bulk-prev').addEventListener('click', () => { if (idx > 0) { idx--; renderBody(el); } });
+      el.querySelector('#bulk-next').addEventListener('click', () => { if (idx < list.length - 1) { idx++; renderBody(el); } });
+    }
+  });
+}
