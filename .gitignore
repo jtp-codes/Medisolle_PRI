@@ -1,0 +1,14 @@
+# Dependencies / build scratch (vendored libs are committed under assets/vendor)
+node_modules/
+_vendorfetch/
+npm-debug.log*
+package-lock.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Local runtime data (IndexedDB lives in the browser, not in the repo)
+*.local.json
+backups/
