@@ -34,6 +34,12 @@ export default {
     const available = equipment.filter(e => e.status === 'available').length;
     const rented = equipment.filter(e => e.status === 'rented').length;
     const maint = equipment.filter(e => e.status === 'maintenance').length;
+    const nowTs = Date.now();
+    const serviceDue = equipment.filter(e => {
+      const d = e.lastServiced ? new Date(e.lastServiced).getTime() : 0;
+      const age = d ? (nowTs - d) / 86400000 : Infinity;
+      return age > 90;
+    }).length;
 
     const nearing = active.filter(r => { const d = daysUntil(r.endDate); return d >= 0 && d <= 3; }).length;
     const overdue = active.filter(r => daysUntil(r.endDate) < 0).length;
@@ -53,6 +59,7 @@ export default {
     ];
     if (isAdmin) {
       kpis.splice(2, 0, { label: 'Monthly Revenue', value: formatINR(monthlyRevenue), cls: 'blue', icon: '💰' });
+      kpis.push({ label: 'Service Due (90d)', value: formatNum(serviceDue), cls: serviceDue ? 'warn' : 'ok', icon: '🛠️' });
     }
 
     root.innerHTML = `

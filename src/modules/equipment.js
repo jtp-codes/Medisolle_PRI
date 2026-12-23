@@ -210,7 +210,8 @@ function openEqModal(app, id, categories, catName) {
         <option value="12">12%</option><option value="18" selected>18%</option></select></div>
       ${isAdmin ? `
       <div class="field"><label>Acquisition Cost (₹)</label><input id="eq-cost" type="number" min="0" step="1"></div>
-      <div class="field"><label>Purchase Date</label><input id="eq-pdate" type="date"></div>` : `<div class="field"><label>Notes</label><input id="eq-notes" placeholder="Optional"></div>`}
+      <div class="field"><label>Purchase Date</label><input id="eq-pdate" type="date"></div>
+      <div class="field"><label>Last Serviced</label><input id="eq-serviced" type="date" title="Preventive maintenance date (90-day service rule)"></div>` : `<div class="field"><label>Notes</label><input id="eq-notes" placeholder="Optional"></div>`}
       <div class="field" style="grid-column:1/-1"><label>Notes</label><textarea id="eq-notes" rows="2" placeholder="Condition, accessories…"></textarea></div>
     </div>`,
     footer: `<button class="btn-ghost" data-bs-dismiss="modal">Cancel</button><button class="btn-med" data-act="saveEq">Save</button>`,
@@ -229,6 +230,7 @@ function openEqModal(app, id, categories, catName) {
         if (isAdmin) {
           el.querySelector('#eq-cost').value = cur.acquisitionCost || '';
           el.querySelector('#eq-pdate').value = cur.purchaseDate || '';
+          el.querySelector('#eq-serviced').value = cur.lastServiced || '';
         }
         el.querySelector('#eq-notes').value = cur.notes || '';
       }
@@ -251,6 +253,7 @@ function openEqModal(app, id, categories, catName) {
         if (isAdmin) {
           rec.acquisitionCost = Number(el.querySelector('#eq-cost').value) || 0;
           rec.purchaseDate = el.querySelector('#eq-pdate').value || '';
+          rec.lastServiced = el.querySelector('#eq-serviced').value || '';
         }
         if (!id) rec.createdAt = new Date().toISOString();
         await put('equipment', rec);

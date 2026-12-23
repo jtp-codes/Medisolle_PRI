@@ -18,6 +18,23 @@ export default {
     const [logs, equipment] = await Promise.all([getAll('maintenance_logs'), getAll('equipment')]);
     const eqMap = new Map(equipment.map(e => [e.id, e]));
 
+    // Preventive maintenance: equipment not serviced in 90+ days (or never)
+    const SERVICE_DAYS = 90;
+    const now = Date.now();
+    const serviceDue = equipment.filter(e => {
+      const d = e.lastServiced ? new Date(e.lastServiced).getTime() : 0;
+      const age = d ? (now - d) / 86400000 : Infinity;
+      return age > SERVICE_DAYS;
+    });
+    const serviceHtml = serviceDue.length ? serviceDue.map(e => `
+      <tr>
+        <td><b>${escapeHtml(e.name)}</b></td>
+        <td class="text-soft">${escapeHtml(e.serialNo || '—')}</td>
+        <td class="text-soft">${e.lastServiced ? fmtDate(e.lastServiced) : 'Never serviced'}</td>
+        <td><button class="btn-ghost" data-act="markServiced" data-id="${e.id}">✔ Mark Serviced</button></td>
+      </tr>`).join('')
+      : `<tr><td colspan="4" class="empty-state">All equipment serviced within ${SERVICE_DAYS} days. 🎉</td></tr>`;
+
     const pending = logs.filter(l => l.status === 'pending' && l.type === 'sanitization')
       .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
     const completed = logs.filter(l => l.status === 'completed')
@@ -33,7 +50,17 @@ export default {
         <button class="btn-med" data-act="logRepair">+ Log Repair</button>
       </div>
 
-      <h3 style="margin:4px 0 8px">🔧 Pending Sanitization (${pending.length})</h3>
+      <div class="card" style="border-left:5px solid var(--med-teal)">
+        <h3 style="margin:0 0 8px">🛠️ Service Due (${SERVICE_DAYS}-day rule) · ${serviceDue.length}</h3>
+        <div class="table-wrap scroll-x">
+          <table class="table">
+            <thead><tr><th>Equipment</th><th>Serial</th><th>Last Serviced</th><th></th></tr></thead>
+            <tbody>${serviceHtml}</tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 style="margin:18px 0 8px">🔧 Pending Sanitization (${pending.length})</h3>
       ${pending.length ? pending.map(l => sanitizationCard(l, eqMap)).join('') : `<div class="card text-soft">No assets awaiting sanitization. Returned equipment is routed here automatically.</div>`}
 
       <h3 style="margin:18px 0 8px">✅ Completed Logs</h3>
@@ -84,7 +111,16 @@ export default {
     });
 
     app.bind({
-      logRepair: () => openRepairModal(app, equipment)
+      logRepair: () => openRepairModal(app, equipment),
+      markServiced: async (el) => {
+        const e = equipment.find(x => x.id === el.dataset.id);
+        if (!e) return;
+        e.lastServiced = toISODate(new Date());
+        await put('equipment', e);
+        app.audit('maintenance.service', e.id, `${e.name} marked serviced`);
+        app.toast('Marked serviced today', 'ok');
+        app.refresh();
+      }
     });
   }
 };

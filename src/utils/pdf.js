@@ -345,3 +345,70 @@ export function generateGatePass(p) {
   footer(doc);
   return doc;
 }
+
+/**
+ * Generate a Rental Agreement (terms + parties + equipment + deposit + signatures).
+ * A formal agreement is standard practice for medical-equipment rentals.
+ */
+export function generateAgreement(p) {
+  const shop = { ...DEFAULT_SHOP, ...(p.shop || {}) };
+  const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' });
+  ensureUtf8(doc);
+  header(doc, shop);
+
+  let y = 120;
+  doc.setFontSize(15);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...DARKBLUE);
+  doc.text('RENTAL AGREEMENT', 40, y);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(60, 60, 60);
+  doc.text(`Agreement No: ${p.agreementNo || p.rentalId || '—'}`, 380, y - 4);
+  doc.text(`Date: ${p.date || ''}`, 380, y + 8);
+  y += 26;
+
+  doc.setDrawColor(200, 200, 200);
+  doc.rect(40, y, 515, 54, 'S');
+  doc.setFontSize(8.5);
+  doc.text(`Lessor: ${shop.name}, ${shop.address}`, 48, y + 14);
+  doc.text(`Lessee: ${p.customer.name}  |  Phone: ${p.customer.phone}`, 48, y + 30);
+  doc.text(`Address: ${p.customer.address || '—'}`, 48, y + 44);
+  y += 66;
+
+  doc.setFontSize(9);
+  doc.setTextColor(30, 30, 30);
+  doc.text('Equipment on rent:', 40, y); y += 14;
+  (p.items || []).forEach((it) => {
+    doc.setFontSize(8.5);
+    doc.text(`• ${it.desc}  (S/N: ${it.serial || '—'})  —  ${it.days} ${it.basis || 'period'} @ ${inr(it.rate)}`, 48, y);
+    y += 13;
+  });
+  y += 6;
+  doc.setFontSize(9);
+  doc.text(`Rental period: ${p.startDate || ''}  to  ${p.endDate || ''}`, 40, y); y += 14;
+  doc.text(`Security Deposit (refundable): ${inr(p.deposit || 0)}`, 40, y); y += 14;
+  doc.text(`Total billed (incl. GST, ex-deposit): ${inr(p.total || 0)}`, 40, y);
+  y += 20;
+
+  doc.setFontSize(9);
+  doc.setTextColor(20, 20, 20);
+  doc.text('Terms & Conditions:', 40, y); y += 14;
+  const terms = [
+    '1. Equipment remains the property of the Lessor; Lessee is liable for loss/damage during the rental.',
+    '2. Late returns attract a 1.5× daily rate charge for each day beyond the due date.',
+    '3. Security deposit is refundable on return of equipment in good working condition.',
+    '4. Equipment must be used only as medically intended and returned sanitised.',
+    '5. This agreement is governed by the laws of Maharashtra, India.'
+  ];
+  doc.setFontSize(8.5);
+  terms.forEach(t => { doc.text(t, 40, y); y += 13; });
+  y += 16;
+
+  doc.setFontSize(9);
+  doc.setTextColor(30, 30, 30);
+  doc.text('Lessor Signature: ______________________', 40, y + 20);
+  doc.text('Lessee Signature: ______________________', 320, y + 20);
+  footer(doc);
+  return doc;
+}

@@ -183,6 +183,13 @@ const App = {
     return `${prefix}-${year}-${String(useYear).padStart(4, '0')}`;
   },
 
+  // --- WhatsApp deep-link builder (zero-cost, no server) ---
+  waLink({ phone = '', message = '' } = {}) {
+    const digits = String(phone || '').replace(/\D/g, '').slice(-10);
+    const base = 'https://wa.me/91' + digits;
+    return message ? base + '?text=' + encodeURIComponent(message) : base;
+  },
+
   // --- auto-backup on critical write (silent only if folder linked) ---
   async autoBackupOnWrite() {
     try {

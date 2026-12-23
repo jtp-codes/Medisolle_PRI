@@ -10,7 +10,7 @@
 import { getAll, get, put, del } from '../db/indexeddb.js';
 import { encrypt, decrypt } from '../utils/crypto.js';
 import { calcInvoiceGST, round2 } from '../utils/gst.js';
-import { generateTaxInvoice, generateQuotation, generateGatePass } from '../utils/pdf.js';
+import { generateTaxInvoice, generateQuotation, generateGatePass, generateAgreement } from '../utils/pdf.js';
 import {
   formatINR, formatNum, escapeHtml, fmtDate, fmtDateTime, addDays, daysBetween,
   daysUntil, toISODate, parseDate, genRntId, isValidIndianPhone, normalizePhone
@@ -318,11 +318,13 @@ function openDocsMenu(app, id, rentals, custMap, key, nameOf, phoneOf) {
   app.modal({
     title: `Documents · ${r.id}`,
     body: `
-      <p class="text-soft">Generate branded, GST-compliant PDFs for this rental.</p>
+      <p class="text-soft">Generate branded, GST-compliant PDFs for this rental, or share a receipt on WhatsApp.</p>
       <div class="btn-row mt-8">
         <button class="btn-med" data-act="doInvoice">🧾 Tax Invoice</button>
         <button class="btn-ghost" data-act="doQuote">📝 Quotation</button>
         <button class="btn-ghost" data-act="doGate">🚪 Delivery Gate Pass</button>
+        <button class="btn-ghost" id="doAgreement">📄 Rental Agreement</button>
+        <a class="btn-teal" id="doReceipt" target="_blank" rel="noopener">💬 WhatsApp Receipt</a>
       </div>`,
     footer: `<button class="btn-ghost" data-bs-dismiss="modal">Close</button>`,
     onOpen: (el) => {
@@ -363,6 +365,21 @@ function openDocsMenu(app, id, rentals, custMap, key, nameOf, phoneOf) {
         doc.save(`Medisolle_GatePass_${app.nextDocNo('GATE')}.pdf`);
         app.toast('Gate pass downloaded', 'ok');
       });
+      el.querySelector('#doAgreement').addEventListener('click', () => {
+        const doc = generateAgreement({
+          shop, customer: cust, rentalId: r.id,
+          agreementNo: app.nextDocNo('AGREE'), date: fmtDate(new Date()),
+          startDate: fmtDate(r.startDate), endDate: fmtDate(r.endDate),
+          deposit: Number(r.depositPaid) || 0, total: Number(r.total) || 0,
+          items: (r.items || []).map(it => ({ desc: it.equipmentName, serial: it.serialNo, days: it.qty, basis: it.basis, rate: it.rate }))
+        });
+        doc.save(`Medisolle_Agreement_${r.id}.pdf`);
+        app.toast('Agreement downloaded', 'ok');
+      });
+      // WhatsApp receipt link (zero-cost analog to auto-receipts)
+      const receiptItems = (r.items || []).map(i => `${i.equipmentName} (${i.serialNo || '—'})`).join(', ');
+      const receiptMsg = `Medisolle Rental Receipt\nRental: ${r.id}\nCustomer: ${cname}\nItems: ${receiptItems}\nPeriod: ${fmtDate(r.startDate)} to ${fmtDate(r.endDate)}\nBilled: ${formatINR(r.total)} (incl. GST)\nDeposit Held: ${formatINR(r.depositPaid)}\nPay UPI: ${shop.upiId}\nHelpline: ${shop.helpline}`;
+      el.querySelector('#doReceipt').href = app.waLink({ phone: cphone, message: receiptMsg });
     }
   });
 }
@@ -398,6 +415,13 @@ function openReturnModal(app, id, rentals, equipment, custMap, key, nameOf, phon
       <p class="text-soft" style="font-size:12.5px">On return, each asset is routed to <b>BME Sanitization</b> and must pass the checklist before becoming Available again.</p>`,
     footer: `<button class="btn-ghost" data-bs-dismiss="modal">Cancel</button><button class="btn-teal" data-act="confirmReturn">Confirm Return</button>`,
     onOpen: (el) => {
+      // Suggest a late-return charge (1.5× daily rate) for overdue rentals
+      const due = daysUntil(r.endDate);
+      if (due < 0) {
+        const rentedDays = Math.max(1, daysBetween(parseDate(r.startDate), parseDate(r.endDate)) + 1);
+        const daily = ((Number(r.total) || 0) - (Number(r.depositPaid) || 0)) / rentedDays;
+        el.querySelector('#rt-extra').value = round2(daily * Math.abs(due) * 1.5);
+      }
       const summary = () => {
         const extra = Number(el.querySelector('#rt-extra').value) || 0;
         const refund = Math.min(Number(el.querySelector('#rt-refund').value) || 0, Number(r.depositPaid) || 0);

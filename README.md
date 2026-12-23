@@ -42,8 +42,10 @@ This is a **100% local-first PWA**:
 | **Equipment** | CRUD, dynamic categories, reference rates (daily/weekly/monthly), acquisition cost (Admin), PNG QR codes + camera QR scanner. |
 | **Customers** | 10‑digit validation, encrypted PII, local KYC photo / prescription upload (compressed Base64 in IndexedDB — never uploaded). |
 | **Rental Desk** | Multi‑item cart, per‑item rate override, auto end‑date by basis, **Indian GST engine** (12%/18%, Inclusive/Exclusive, CGST+SGST vs IGST), security deposit isolated as non‑taxable refundable liability, return reconciliation routing assets to sanitization. |
-| **Alert Center** | Auto‑filtered 72h‑due & overdue tables + 1‑click `wa.me` WhatsApp reminder. |
-| **PDF Engine** | jsPDF branded Tax Invoice, Pro‑Forma Quotation, Delivery Gate Pass with shop details, GST breakdown, T&C, embedded UPI QR. |
+| **Alert Center** | Auto‑filtered 72h‑due & overdue tables + 1‑click `wa.me` WhatsApp reminder **and payment-receipt sharing** (zero SMS cost). |
+| **PDF Engine** | jsPDF branded Tax Invoice, Pro‑Forma Quotation, **Rental Agreement**, and Delivery Gate Pass with shop details, GST breakdown, T&C, embedded UPI QR. |
+| **Late‑return rule** | Return workflow auto‑suggests a 1.5× daily late charge for overdue rentals (editable). |
+| **Preventive maintenance** | 90‑day "Last Serviced" tracker flags assets due for service on the dashboard and in Maintenance. |
 | **BME Maintenance** | Post‑return sanitization checklist (filter clean, tubing disinfection, casing wipe) gating return to Available; repair logs; Google Maps navigation deep link. |
 | **Reports & Audit** | Immutable local audit log + 1‑click GSTR‑1 `.xlsx` export for CA handoff. |
 
