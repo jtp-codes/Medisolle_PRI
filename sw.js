@@ -4,7 +4,7 @@
 // offline. All customer data lives in IndexedDB (never cached here).
 // ============================================================================
 
-const CACHE = 'medisolle-v1';
+const CACHE = 'medisolle-v2';
 const SHELL = [
   './',
   './index.html',
@@ -41,7 +41,11 @@ const SHELL = [
   './src/modules/rentals.js',
   './src/modules/alerts.js',
   './src/modules/maintenance.js',
-  './src/modules/reports.js'
+  './src/modules/vendors.js',
+  './src/modules/reports.js',
+  './src/modules/settings.js',
+  './src/ui/icons.js',
+  './src/ui/i18n.js'
 ];
 
 self.addEventListener('install', (event) => {

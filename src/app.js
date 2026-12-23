@@ -15,7 +15,10 @@ import alerts from './modules/alerts.js';
 import maintenance from './modules/maintenance.js';
 import reports from './modules/reports.js';
 import settings from './modules/settings.js';
+import vendors from './modules/vendors.js';
 import { autoBackup, getBackupFolderHandle } from './db/backup.js';
+import { icon } from './ui/icons.js';
+import { t, toggleLang, getLang } from './ui/i18n.js';
 
 const DEFAULT_SHOP = {
   name: 'MEDISOLLE', tagline: 'Keeping Hopes Alive',
@@ -26,13 +29,13 @@ const DEFAULT_SHOP = {
 
 // Module registry (id, title, icon, allowed roles, render fn)
 const MODULES = {
-  dashboard, equipment, customers, rentals, alerts, maintenance, reports, settings,
-  users: { id: 'users', title: 'Staff', icon: '🧑‍💼', roles: ['admin'], render: Auth.renderUsers }
+  dashboard, equipment, customers, rentals, alerts, maintenance, vendors, reports, settings,
+  users: { id: 'users', title: 'Staff', icon: 'user-check', roles: ['admin'], render: Auth.renderUsers }
 };
 
 const NAV = [
   { section: 'Operations', items: ['dashboard', 'equipment', 'customers', 'rentals', 'alerts', 'maintenance'] },
-  { section: 'Admin', items: ['reports', 'users', 'settings'] }
+  { section: 'Admin', items: ['vendors', 'reports', 'users', 'settings'] }
 ];
 
 // ---------------------------------------------------------------------------
@@ -256,16 +259,17 @@ function showFirstRun() {
     <div class="auth-wrap">
       <div class="auth-card">
         <img src="./assets/img/logo.svg" class="logo" alt="Medisolle">
-        <h2>Welcome to Medisolle ERP</h2>
-        <div class="tag">Local-first · Zero cloud · Create the owner Admin account to begin.</div>
+        <h2>${t('auth.welcome')}</h2>
+        <div class="tag">${t('auth.tagline')}</div>
         <div class="form-grid">
-          <div class="field"><label>Owner Name</label><input id="su-name" placeholder="Anil Joseph / Chacko Varghese"></div>
-          <div class="field"><label>Admin Username</label><input id="su-user" placeholder="admin"></div>
-          <div class="field"><label>Password</label><input id="su-pass" type="password" placeholder="min 4 characters"></div>
-          <div class="field"><label>Confirm Password</label><input id="su-pass2" type="password"></div>
+          <div class="field"><label>${t('auth.ownerName')}</label><input id="su-name" placeholder="Anil Joseph / Chacko Varghese"></div>
+          <div class="field"><label>${t('auth.adminUser')}</label><input id="su-user" placeholder="admin"></div>
+          <div class="field"><label>${t('auth.password')}</label><input id="su-pass" type="password" placeholder="min 4 characters"></div>
+          <div class="field"><label>${t('auth.confirmPw')}</label><input id="su-pass2" type="password"></div>
         </div>
-        <button class="btn-med" id="su-create" style="width:100%;margin-top:16px">Create Admin & Enter</button>
-        <p class="text-soft mt-12" style="font-size:12px">After setup you can import a legacy Excel register from Settings ▸ Legacy Importer. Nothing is sent to any server.</p>
+        <button class="btn-med" id="su-create" style="width:100%;margin-top:16px">${t('auth.createAdmin')}</button>
+        <p class="text-soft mt-12" style="font-size:12px">${t('auth.setupNote')}</p>
+        <button class="btn-ghost" id="su-lang" style="width:100%;margin-top:8px">${icon('globe', 15)} ${getLang() === 'en' ? 'मराठी' : 'English'}</button>
       </div>
     </div>`;
   document.getElementById('su-create').addEventListener('click', async () => {
@@ -283,6 +287,7 @@ function showFirstRun() {
     App.user = { id: 'admin', username, name, role: 'admin' };
     enterApp();
   });
+  document.getElementById('su-lang').addEventListener('click', () => { toggleLang(); showFirstRun(); });
 }
 
 // ---------------------------------------------------------------------------
@@ -294,12 +299,13 @@ function showLogin() {
     <div class="auth-wrap">
       <div class="auth-card">
         <img src="./assets/img/logo.svg" class="logo" alt="Medisolle">
-        <h2>Medisolle ERP Login</h2>
+        <h2>${t('auth.loginTitle')}</h2>
         <div class="tag">${App.shop.name} · ${App.shop.address.split(',').pop().trim()}</div>
-        <div class="field" style="margin-top:12px"><label>Username</label><input id="li-user" placeholder="username"></div>
-        <div class="field"><label>Password</label><input id="li-pass" type="password" placeholder="password"></div>
-        <button class="btn-med" id="li-go" style="width:100%;margin-top:14px">Sign In</button>
-        <p class="text-soft mt-12" style="font-size:12px">Your credentials are verified locally (SHA-256). Data never leaves this device.</p>
+        <div class="field" style="margin-top:12px"><label>${t('auth.username')}</label><input id="li-user" placeholder="username"></div>
+        <div class="field"><label>${t('auth.password')}</label><input id="li-pass" type="password" placeholder="password"></div>
+        <button class="btn-med" id="li-go" style="width:100%;margin-top:14px">${t('auth.signIn')}</button>
+        <p class="text-soft mt-12" style="font-size:12px">${t('auth.loginNote')}</p>
+        <button class="btn-ghost" id="li-lang" style="width:100%;margin-top:8px">${icon('globe', 15)} ${getLang() === 'en' ? 'मराठी' : 'English'}</button>
       </div>
     </div>`;
   const submit = async () => {
@@ -313,6 +319,7 @@ function showLogin() {
   };
   document.getElementById('li-go').addEventListener('click', submit);
   document.getElementById('li-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
+  document.getElementById('li-lang').addEventListener('click', () => { toggleLang(); showLogin(); });
 }
 
 // ---------------------------------------------------------------------------
@@ -336,10 +343,11 @@ function renderShell() {
         <div><div class="name">MEDISOLLE</div><div class="tag">${App.shop.tagline}</div></div>
       </div>
       <div class="spacer"></div>
-      <button class="icon-btn" id="btn-theme" title="Toggle theme">🌓</button>
-      <button class="icon-btn" id="btn-backup" title="Backup & Exit">💾</button>
+      <button class="icon-btn" id="btn-lang" title="${t('top.lang')}" style="font-size:12px;font-weight:700">${getLang() === 'en' ? 'EN' : 'मरा'}</button>
+      <button class="icon-btn" id="btn-theme" title="${t('top.theme')}">${icon('moon', 18)}</button>
+      <button class="icon-btn" id="btn-backup" title="${t('top.backup')}">${icon('database', 18)}</button>
       <div class="chip"><span class="role">${roleBadge}</span> ${escapeHtml(user.name)} · @${escapeHtml(user.username)}</div>
-      <button class="icon-btn" id="btn-logout" title="Logout">⏻</button>
+      <button class="icon-btn" id="btn-logout" title="${t('top.logout')}">${icon('power', 18)}</button>
     </div>
     <nav class="sidebar" id="sidebar"></nav>
     <main class="main" id="main"></main>
@@ -350,10 +358,10 @@ function renderShell() {
   // sidebar
   const sidebar = document.getElementById('sidebar');
   sidebar.innerHTML = NAV.map(group => `
-    <div class="nav-section">${group.section}</div>
+    <div class="nav-section">${t('section.' + group.section.toLowerCase())}</div>
     ${group.items.filter(id => MODULES[id].roles.includes(user.role)).map(id => {
       const m = MODULES[id];
-      return `<a class="nav-link" data-route="${id}"><span class="ico">${m.icon}</span>${m.title}</a>`;
+      return `<a class="nav-link" data-route="${id}"><span class="ico">${icon(m.icon, 18)}</span>${t('nav.' + id)}</a>`;
     }).join('')}
     <div class="nav-foot">Medisolle ERP · Local-First<br>v1.0 · 100% offline</div>`).join('');
 
@@ -362,7 +370,7 @@ function renderShell() {
   const mobileIds = ['dashboard', 'equipment', 'rentals', 'alerts', 'customers'].filter(id => MODULES[id].roles.includes(user.role));
   bottom.innerHTML = mobileIds.map(id => {
     const m = MODULES[id];
-    return `<a data-route="${id}"><span class="ico">${m.icon}</span>${m.title.split(' ')[0]}</a>`;
+    return `<a data-route="${id}"><span class="ico">${icon(m.icon, 19)}</span>${t('nav.' + id).split(' ')[0]}</a>`;
   }).join('');
 
   // nav clicks
@@ -371,6 +379,11 @@ function renderShell() {
   });
 
   // topbar actions
+  document.getElementById('btn-lang').addEventListener('click', () => {
+    const next = toggleLang();
+    App.toast(next === 'mr' ? 'भाषा: मराठी' : 'Language: English', 'ok');
+    if (App.user) enterApp(); else showLogin();
+  });
   document.getElementById('btn-logout').addEventListener('click', async () => {
     const ok = await App.confirm({ title: 'Logout', message: 'Log out of the counter session? (Your data stays on this device.)' });
     if (!ok) return;
@@ -405,12 +418,12 @@ async function route() {
 
   const main = document.getElementById('main');
   if (!main) return;
-  main.innerHTML = `<div class="empty-state"><div class="big">⏳</div>Loading…</div>`;
+  main.innerHTML = `<div class="empty-state"><div class="big">${icon('clock', 44)}</div>Loading…</div>`;
   try {
     await mod.render(main, App);
   } catch (e) {
     console.error(e);
-    main.innerHTML = `<div class="empty-state"><div class="big">⚠️</div>Failed to load module.<br><small>${escapeHtml(e.message)}</small></div>`;
+    main.innerHTML = `<div class="empty-state"><div class="big">${icon('alert-triangle', 44)}</div>Failed to load module.<br><small>${escapeHtml(e.message)}</small></div>`;
   }
 }
 

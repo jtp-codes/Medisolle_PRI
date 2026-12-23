@@ -7,6 +7,8 @@
 
 import { getAll, get, put, del } from '../db/indexeddb.js';
 import { formatINR, escapeHtml, fmtDate, qrDataURL, genEqId, uid } from '../utils/formatters.js';
+import { icon } from '../ui/icons.js';
+import { t } from '../ui/i18n.js';
 
 const STATUS_BADGE = {
   available: 'badge-available', rented: 'badge-rented', maintenance: 'badge-maintenance'
@@ -15,7 +17,7 @@ const STATUS_BADGE = {
 export default {
   id: 'equipment',
   title: 'Equipment',
-  icon: '🛠️',
+  icon: 'box',
   roles: ['admin', 'staff'],
 
   async render(root, app) {
@@ -33,15 +35,15 @@ export default {
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>Equipment & Categories</h1>
+          <h1>${t('head.equipment')}</h1>
           <div class="sub">${equipment.length} assets · ${isAdmin ? 'Full management' : 'Operational view — prices & costs hidden'}</div>
         </div>
         <div class="spacer"></div>
-        ${isAdmin ? `<button class="btn-ghost" data-act="manageCats">🗂️ Categories</button>
-        <button class="btn-med" data-act="addEq">+ Add Equipment</button>` : ''}
+        ${isAdmin ? `<button class="btn-ghost" data-act="manageCats">${icon('folder', 15)} Categories</button>
+        <button class="btn-med" data-act="addEq">${t('act.addEquipment')}</button>` : ''}
       </div>
       <div class="toolbar">
-        <div class="search"><input id="eqSearch" placeholder="🔍 Search name / serial / category…"></div>
+        <div class="search"><input id="eqSearch" placeholder="Search name / serial / category…"></div>
         <select id="eqFilter" class="btn-ghost" style="padding:9px">
           <option value="">All statuses</option>
           <option value="available">Available</option>
@@ -85,8 +87,8 @@ export default {
                        <td class="num">${margin != null ? margin + '%' : '—'}</td>` : ''}
           <td>
             <div class="btn-row">
-              <button class="btn-ghost" data-act="qrEq" data-id="${e.id}" title="QR code">🔳</button>
-              <button class="btn-ghost" data-act="scanLookup" title="Scan to locate">📷</button>
+              <button class="btn-ghost" data-act="qrEq" data-id="${e.id}" title="QR code">${icon('qr-code', 15)}</button>
+              <button class="btn-ghost" data-act="scanLookup" title="Scan to locate">${icon('camera', 15)}</button>
               ${isAdmin ? `<button class="btn-ghost" data-act="editEq" data-id="${e.id}">Edit</button>
                            <button class="btn-danger-soft" data-act="delEq" data-id="${e.id}">Delete</button>` : ''}
             </div>
@@ -146,7 +148,7 @@ function openQrModal(app, id, equipment, catName) {
       <div style="text-align:center">
         <div class="qr-box"><img src="${dataUrl}" alt="QR" style="width:240px;height:240px"></div>
         <p class="text-soft mt-12" style="font-size:12.5px">Scan to identify this asset during dispatch / check-in.<br>Serial: <b>${escapeHtml(eq.serialNo || '—')}</b></p>
-        <a class="btn-med" href="${dataUrl}" download="medisolle_${eq.id}.png">⬇ Download PNG</a>
+        <a class="btn-med" href="${dataUrl}" download="medisolle_${eq.id}.png">${icon('download', 15)} Download PNG</a>
       </div>`,
     footer: `<button class="btn-ghost" data-bs-dismiss="modal">Close</button>`
   });

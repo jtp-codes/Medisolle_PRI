@@ -15,13 +15,15 @@ import {
   formatINR, formatNum, escapeHtml, fmtDate, fmtDateTime, addDays, daysBetween,
   daysUntil, toISODate, parseDate, genRntId, isValidIndianPhone, normalizePhone
 } from '../utils/formatters.js';
+import { icon } from '../ui/icons.js';
+import { t } from '../ui/i18n.js';
 
 const BASIS_UNIT = { daily: 1, weekly: 7, monthly: 30, custom: 0 };
 
 export default {
   id: 'rentals',
   title: 'Rental Desk',
-  icon: '🧾',
+  icon: 'receipt',
   roles: ['admin', 'staff'],
 
   async render(root, app) {
@@ -41,14 +43,14 @@ export default {
     root.innerHTML = `
       <div class="page-head">
         <div>
-          <h1>Rental Desk</h1>
+          <h1>${t('head.rentals')}</h1>
           <div class="sub">${rentals.length} rental records · GST-compliant billing</div>
         </div>
         <div class="spacer"></div>
         <button class="btn-med" data-act="newRental">+ New Rental</button>
       </div>
       <div class="toolbar">
-        <div class="search"><input id="rSearch" placeholder="🔍 Search rental / customer…"></div>
+        <div class="search"><input id="rSearch" placeholder="Search rental / customer…"></div>
         <select id="rFilter" class="btn-ghost" style="padding:9px">
           <option value="">All</option><option value="active">Active</option>
           <option value="overdue">Overdue</option><option value="returned">Returned</option>
@@ -93,8 +95,8 @@ export default {
           <td><span class="badge-status ${statusBadge}">${overdue ? 'OVERDUE' : r.status.toUpperCase()}</span></td>
           <td>
             <div class="btn-row">
-              <button class="btn-ghost" data-act="docs" data-id="${r.id}" title="PDF documents">📄</button>
-              ${(r.status === 'active' || r.status === 'overdue') ? `<button class="btn-teal" data-act="returnR" data-id="${r.id}">↩ Return</button>` : ''}
+              <button class="btn-ghost" data-act="docs" data-id="${r.id}" title="PDF documents">${icon('file-text', 15)}</button>
+              ${(r.status === 'active' || r.status === 'overdue') ? `<button class="btn-teal" data-act="returnR" data-id="${r.id}">${icon('corner-up-left', 14)} Return</button>` : ''}
               ${isAdmin ? `<button class="btn-danger-soft" data-act="delR" data-id="${r.id}">Delete</button>` : ''}
             </div>
           </td>
@@ -204,7 +206,7 @@ function openRentalModal(app, customers, equipment, key, nameOf, phoneOf) {
             <div><input class="ci-rate" type="number" min="0" value="${it.rate}" style="width:90px" placeholder="₹/unit"></div>
             <div><input class="ci-start" type="date" value="${it.startDate}" style="width:140px"></div>
             <div><input class="ci-end" type="date" value="${it.endDate}" style="width:140px" ${it.basis!=='custom'?'readonly':''}></div>
-            <button class="btn-danger-soft ci-del">✕</button>
+            <button class="btn-danger-soft ci-del">${icon('x', 14)}</button>
           </div>`).join('');
         recompute();
       };
@@ -320,11 +322,11 @@ function openDocsMenu(app, id, rentals, custMap, key, nameOf, phoneOf) {
     body: `
       <p class="text-soft">Generate branded, GST-compliant PDFs for this rental, or share a receipt on WhatsApp.</p>
       <div class="btn-row mt-8">
-        <button class="btn-med" data-act="doInvoice">🧾 Tax Invoice</button>
-        <button class="btn-ghost" data-act="doQuote">📝 Quotation</button>
-        <button class="btn-ghost" data-act="doGate">🚪 Delivery Gate Pass</button>
-        <button class="btn-ghost" id="doAgreement">📄 Rental Agreement</button>
-        <a class="btn-teal" id="doReceipt" target="_blank" rel="noopener">💬 WhatsApp Receipt</a>
+        <button class="btn-med" data-act="doInvoice">${icon('receipt', 15)} Tax Invoice</button>
+        <button class="btn-ghost" data-act="doQuote">${icon('edit', 15)} Quotation</button>
+        <button class="btn-ghost" data-act="doGate">${icon('door', 15)} Delivery Gate Pass</button>
+        <button class="btn-ghost" id="doAgreement">${icon('clipboard', 15)} Rental Agreement</button>
+        <a class="btn-teal" id="doReceipt" target="_blank" rel="noopener">${icon('message-circle', 15)} WhatsApp Receipt</a>
       </div>`,
     footer: `<button class="btn-ghost" data-bs-dismiss="modal">Close</button>`,
     onOpen: (el) => {
