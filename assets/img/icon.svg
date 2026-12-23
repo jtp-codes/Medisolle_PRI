@@ -1,0 +1,15 @@
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Medisolle">
+  <rect width="64" height="64" rx="15" fill="#0052CC"/>
+  <rect width="64" height="64" rx="15" fill="url(#g)" opacity="0.15"/>
+  <g>
+    <rect x="27.5" y="13" width="9" height="38" rx="3" fill="#ffffff"/>
+    <rect x="13" y="27.5" width="38" height="9" rx="3" fill="#ffffff"/>
+    <path d="M6 40 h11 l4 -9 l7 17 l5 -11 l3 6 h15" fill="none" stroke="#00A896" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="64" y2="64">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#003BA3"/>
+    </linearGradient>
+  </defs>
+</svg>

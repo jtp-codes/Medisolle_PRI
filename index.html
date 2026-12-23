@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en-IN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Medisolle ERP & Rental Management</title>
+  <meta name="description" content="Local-first ERP & medical equipment rental management for Medisolle — Surgical & Pharmaceutical Distributors, Thakurli East." />
+  <meta name="theme-color" content="#0052CC" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/img/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/img/icon-192.png" />
+  <!-- Bootstrap 5 (vendored, offline) -->
+  <link rel="stylesheet" href="./assets/vendor/bootstrap.min.css" />
+  <!-- Medisolle brand styles -->
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <div class="auth-wrap">
+      <div class="auth-card" style="text-align:center">
+        <img src="./assets/img/logo.svg" class="logo" alt="Medisolle" style="height:56px;margin:0 auto 12px">
+        <h2 style="color:#0052CC;margin:0">Medisolle ERP</h2>
+        <p class="text-soft">Local-first · loading your secure workspace…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vendored third-party libraries (classic scripts → expose window.* globals) -->
+  <script src="./assets/vendor/crypto-js.js"></script>
+  <script src="./assets/vendor/xlsx.full.min.js"></script>
+  <script src="./assets/vendor/chart.umd.js"></script>
+  <script src="./assets/vendor/jspdf.umd.min.js"></script>
+  <script src="./assets/vendor/qrcode-generator.js"></script>
+  <script src="./assets/vendor/html5-qrcode.min.js"></script>
+  <script src="./assets/vendor/bootstrap.bundle.min.js"></script>
+
+  <!-- Application (ES modules) -->
+  <script type="module" src="./src/app.js"></script>
+
+  <noscript>
+    <div style="padding:40px;text-align:center;font-family:sans-serif">
+      Medisolle ERP requires JavaScript. Please enable it to run the local-first PWA.
+    </div>
+  </noscript>
+</body>
+</html>
